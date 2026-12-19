@@ -479,6 +479,107 @@ footer span { color: var(--gold); }
 
   .upload-box { padding: 23px 15px; }
 }
+  
+/* ARTWORK DETAIL MODAL */
+
+.modal {
+  display: none;
+  position: fixed;
+  inset: 0;
+  z-index: 500;
+  background: rgba(0,0,0,.88);
+  padding: 25px;
+  overflow-y: auto;
+  align-items: center;
+  justify-content: center;
+}
+
+.modal.active {
+  display: flex;
+}
+
+.modal-content {
+  position: relative;
+  width: min(950px, 100%);
+  background: #191919;
+  border: 1px solid #383838;
+  padding: 30px;
+  margin: auto;
+}
+
+.modal-close {
+  position: absolute;
+  top: 10px;
+  right: 18px;
+  background: none;
+  border: none;
+  color: white;
+  font-size: 34px;
+  cursor: pointer;
+  z-index: 2;
+}
+
+.modal-grid {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 35px;
+  align-items: center;
+}
+
+.modal-image img {
+  width: 100%;
+  max-height: 520px;
+  object-fit: contain;
+  background: #101010;
+}
+
+.modal-info h2 {
+  font-family: 'Playfair Display', serif;
+  font-size: 36px;
+  margin: 18px 0;
+}
+
+.modal-artist,
+.modal-description,
+.modal-category {
+  color: #aaa;
+  line-height: 1.8;
+}
+
+.modal-line {
+  height: 1px;
+  background: #333;
+  margin: 22px 0;
+}
+
+.modal-description {
+  margin-bottom: 20px;
+}
+
+.modal-category {
+  font-size: 14px;
+}
+
+.modal-price {
+  color: #d5b77b;
+  font-size: 27px;
+  margin: 25px 0;
+}
+
+@media(max-width:650px) {
+  .modal-grid {
+    grid-template-columns: 1fr;
+  }
+
+  .modal-content {
+    padding: 20px;
+  }
+
+  .modal-info h2 {
+    font-size: 28px;
+  }
+}
+
 </style>
 </head>
 
@@ -797,6 +898,42 @@ footer span { color: var(--gold); }
 </div>
 </section>
 
+
+<!-- ARTWORK DETAIL MODAL -->
+<div id="artModal" class="modal">
+  <div class="modal-content">
+    <button class="modal-close" onclick="closeArt()">×</button>
+
+    <div class="modal-grid">
+      <div class="modal-image">
+        <img id="modalImage" src="" alt="Artwork">
+      </div>
+
+      <div class="modal-info">
+        <div class="eyebrow">ARTVERSE COLLECTION</div>
+
+        <h2 id="modalTitle">Artwork Name</h2>
+
+        <p class="modal-artist" id="modalArtist"></p>
+
+        <div class="modal-line"></div>
+
+        <p class="modal-description" id="modalDescription"></p>
+
+        <p class="modal-category">
+          Category: <span id="modalCategory"></span>
+        </p>
+
+        <h3 id="modalPrice" class="modal-price"></h3>
+
+        <button class="primary-btn" id="modalEnquire">
+          Enquire About Artwork →
+        </button>
+      </div>
+    </div>
+  </div>
+</div>
+
 </main>
 
 <!-- FOOTER -->
@@ -996,6 +1133,67 @@ document.getElementById('contactForm')
   window.location.href =
     'mailto:your-email@example.com?subject=' + subject +
     '&body=' + body;
+});
+
+  
+// ARTWORK DETAIL FUNCTION
+
+function openArt(card) {
+  const image = card.querySelector('.art-image img');
+  const title = card.querySelector('h3').textContent;
+  const artist = card.querySelector('.artist-name').textContent;
+  const price = card.querySelector('.price').textContent;
+  const category = card.dataset.category;
+
+  document.getElementById('modalImage').src = image.src;
+  document.getElementById('modalTitle').textContent = title;
+  document.getElementById('modalArtist').textContent = artist;
+
+  document.getElementById('modalCategory').textContent = category;
+
+  document.getElementById('modalPrice').textContent = price;
+
+  document.getElementById('modalDescription').textContent =
+    'Discover this unique creation from ArtVerse Gallery. ' +
+    'An expressive artwork selected for art lovers and collectors.';
+
+  document.getElementById('modalEnquire').onclick = function() {
+    buyArt(title);
+  };
+
+  document.getElementById('artModal').classList.add('active');
+}
+
+function closeArt() {
+  document.getElementById('artModal').classList.remove('active');
+}
+
+// CLICK ON ARTWORK IMAGE OR TITLE
+
+document.getElementById('artGrid').addEventListener('click', function(e) {
+  if (e.target.closest('button')) return;
+
+  const card = e.target.closest('.art-card');
+
+  if (card) {
+    openArt(card);
+  }
+});
+
+// CLOSE WHEN CLICKING OUTSIDE
+
+document.getElementById('artModal').addEventListener('click', function(e) {
+  if (e.target === this) {
+    closeArt();
+  }
+});
+
+// CLOSE WITH ESCAPE KEY
+
+document.addEventListener('keydown', function(e) {
+  if (e.key === 'Escape') {
+    closeArt();
+  }
 });
 
 </script>
