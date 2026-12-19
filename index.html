@@ -1,1 +1,1004 @@
-hello
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>ArtVerse Gallery | Discover Art</title>
+
+<style>
+@import url('https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700&family=Playfair+Display:wght@500;600;700&display=swap');
+
+:root {
+  --bg: #101010;
+  --panel: #191919;
+  --panel2: #222222;
+  --text: #f5f1e9;
+  --muted: #a19d96;
+  --gold: #d5b77b;
+  --border: #303030;
+}
+
+* {
+  margin: 0;
+  padding: 0;
+  box-sizing: border-box;
+}
+
+html { scroll-behavior: smooth; }
+
+body {
+  background: var(--bg);
+  color: var(--text);
+  font-family: 'DM Sans', sans-serif;
+}
+
+button, input, select, textarea { font: inherit; }
+
+button { cursor: pointer; }
+
+a {
+  color: inherit;
+  text-decoration: none;
+}
+
+.container {
+  width: min(1200px, 92%);
+  margin: auto;
+}
+
+/* NAVIGATION */
+
+nav {
+  height: 78px;
+  border-bottom: 1px solid var(--border);
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 20px;
+  position: sticky;
+  top: 0;
+  background: rgba(16,16,16,.96);
+  z-index: 100;
+  padding: 0 5%;
+}
+
+.logo {
+  font-family: 'Playfair Display', serif;
+  font-size: 25px;
+  font-weight: 700;
+}
+
+.logo span { color: var(--gold); }
+
+.nav-links {
+  display: flex;
+  align-items: center;
+  gap: 28px;
+}
+
+.nav-links a {
+  color: #c7c2ba;
+  font-size: 14px;
+}
+
+.nav-links a:hover { color: var(--gold); }
+
+.nav-btn, .primary-btn {
+  background: var(--gold);
+  color: #17130d;
+  border: 0;
+  padding: 12px 19px;
+  border-radius: 4px;
+  font-weight: 700;
+}
+
+.menu-btn {
+  display: none;
+  background: none;
+  color: white;
+  border: 0;
+  font-size: 25px;
+}
+
+/* HERO */
+
+.hero {
+  min-height: 570px;
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  align-items: center;
+  gap: 45px;
+  padding: 75px 0;
+}
+
+.eyebrow {
+  color: var(--gold);
+  text-transform: uppercase;
+  letter-spacing: 4px;
+  font-size: 11px;
+  font-weight: 700;
+}
+
+.hero h1 {
+  font-family: 'Playfair Display', serif;
+  font-size: clamp(42px, 6vw, 76px);
+  line-height: 1.1;
+  margin: 22px 0;
+}
+
+.hero h1 span { color: var(--gold); }
+
+.hero p {
+  color: var(--muted);
+  line-height: 1.8;
+  max-width: 470px;
+  margin-bottom: 28px;
+}
+
+.hero-image {
+  height: 440px;
+  position: relative;
+  overflow: hidden;
+  border-radius: 4px;
+}
+
+.hero-image img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+}
+
+.image-caption {
+  position: absolute;
+  bottom: 20px;
+  left: 20px;
+  background: rgba(0,0,0,.75);
+  padding: 13px 18px;
+  font-size: 13px;
+}
+
+/* GENERAL SECTIONS */
+
+section { padding: 85px 0; }
+
+.section-heading {
+  display: flex;
+  justify-content: space-between;
+  align-items: end;
+  gap: 20px;
+  margin-bottom: 35px;
+}
+
+.section-heading h2 {
+  font-family: 'Playfair Display', serif;
+  font-size: clamp(30px, 4vw, 43px);
+  margin-top: 12px;
+}
+
+.section-heading p {
+  color: var(--muted);
+  font-size: 13px;
+  margin-top: 10px;
+}
+
+/* ART GALLERY */
+
+.gallery-section { background: #151515; }
+
+.gallery-tools {
+  display: flex;
+  gap: 12px;
+  margin-bottom: 28px;
+  flex-wrap: wrap;
+}
+
+.search-box {
+  flex: 1;
+  min-width: 200px;
+  background: var(--panel2);
+  border: 1px solid var(--border);
+  color: white;
+  padding: 13px 16px;
+  outline: none;
+  border-radius: 4px;
+}
+
+.filter-select {
+  background: var(--panel2);
+  border: 1px solid var(--border);
+  color: white;
+  padding: 13px;
+  border-radius: 4px;
+}
+
+.art-grid {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 25px;
+}
+
+.art-card {
+  background: var(--panel);
+  border: 1px solid var(--border);
+  overflow: hidden;
+  transition: .3s;
+}
+
+.art-card:hover {
+  transform: translateY(-6px);
+  border-color: var(--gold);
+}
+
+.art-image {
+  height: 290px;
+  overflow: hidden;
+  cursor: pointer;
+}
+
+.art-image img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  transition: .4s;
+}
+
+.art-card:hover .art-image img { transform: scale(1.05); }
+
+.art-info { padding: 20px; }
+
+.art-info h3 {
+  font-family: 'Playfair Display', serif;
+  font-size: 21px;
+  margin-bottom: 7px;
+}
+
+.artist-name {
+  color: var(--muted);
+  font-size: 13px;
+}
+
+.art-bottom {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  margin-top: 20px;
+  gap: 10px;
+}
+
+.price {
+  color: var(--gold);
+  font-weight: 700;
+}
+
+.buy-btn {
+  background: transparent;
+  color: var(--gold);
+  border: 1px solid var(--gold);
+  padding: 9px 13px;
+  border-radius: 3px;
+}
+
+.buy-btn:hover {
+  background: var(--gold);
+  color: #111;
+}
+
+.no-results {
+  color: var(--muted);
+  padding: 30px 0;
+  text-align: center;
+  grid-column: 1/-1;
+}
+
+/* ARTISTS */
+
+.artist-grid {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 25px;
+}
+
+.artist-card {
+  text-align: center;
+  padding: 30px 20px;
+  background: var(--panel);
+  border: 1px solid var(--border);
+}
+
+.artist-card img {
+  height: 110px;
+  width: 110px;
+  object-fit: cover;
+  border-radius: 50%;
+  margin-bottom: 18px;
+}
+
+.artist-card h3 {
+  font-family: 'Playfair Display', serif;
+  font-size: 21px;
+}
+
+.artist-card p {
+  color: var(--muted);
+  margin-top: 9px;
+  font-size: 13px;
+}
+
+/* ABOUT */
+
+.about-section {
+  background: #1b1916;
+}
+
+.about-content {
+  max-width: 750px;
+  margin: auto;
+  text-align: center;
+}
+
+.about-content h2 {
+  font-family: 'Playfair Display', serif;
+  font-size: clamp(32px, 5vw, 48px);
+  margin: 20px 0;
+}
+
+.about-content p {
+  color: var(--muted);
+  line-height: 1.9;
+}
+
+/* UPLOAD */
+
+.upload-section { background: #151515; }
+
+.upload-box {
+  max-width: 700px;
+  margin: auto;
+  padding: 35px;
+  background: var(--panel);
+  border: 1px dashed #74664b;
+  text-align: center;
+  border-radius: 5px;
+}
+
+.upload-box h2 {
+  font-family: 'Playfair Display', serif;
+  font-size: 32px;
+  margin-bottom: 12px;
+}
+
+.upload-box p {
+  color: var(--muted);
+  margin-bottom: 22px;
+  line-height: 1.7;
+}
+
+.form-input {
+  width: 100%;
+  padding: 13px;
+  background: #252525;
+  color: white;
+  border: 1px solid var(--border);
+  margin-bottom: 13px;
+  outline: none;
+  border-radius: 3px;
+}
+
+.upload-box input[type=file] {
+  color: var(--muted);
+  margin: 15px 0;
+  max-width: 100%;
+}
+
+#preview {
+  max-width: 100%;
+  max-height: 230px;
+  object-fit: contain;
+  margin: 15px auto;
+  display: none;
+}
+
+/* CONTACT */
+
+.contact-grid {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 50px;
+}
+
+.contact-text h2 {
+  font-family: 'Playfair Display', serif;
+  font-size: 40px;
+  margin: 15px 0;
+}
+
+.contact-text p {
+  color: var(--muted);
+  line-height: 1.8;
+}
+
+.contact-form textarea {
+  resize: vertical;
+  min-height: 120px;
+}
+
+/* FOOTER */
+
+footer {
+  padding: 35px 5%;
+  border-top: 1px solid var(--border);
+  text-align: center;
+  color: var(--muted);
+  font-size: 13px;
+}
+
+footer span { color: var(--gold); }
+
+/* MOBILE */
+
+@media(max-width: 800px) {
+  .hero {
+    grid-template-columns: 1fr;
+    padding: 55px 0;
+  }
+
+  .hero-image { height: 350px; }
+
+  .art-grid, .artist-grid { grid-template-columns: repeat(2, 1fr); }
+
+  .contact-grid { grid-template-columns: 1fr; }
+
+  .nav-links {
+    display: none;
+    position: absolute;
+    top: 78px;
+    left: 0;
+    width: 100%;
+    padding: 25px;
+    background: #171717;
+    flex-direction: column;
+  }
+
+  .nav-links.active { display: flex; }
+
+  .menu-btn { display: block; }
+}
+
+@media(max-width: 520px) {
+  .art-grid, .artist-grid { grid-template-columns: 1fr; }
+
+  .art-image { height: 320px; }
+
+  .section-heading {
+    align-items: start;
+    flex-direction: column;
+  }
+
+  .nav-btn { padding: 10px; font-size: 12px; }
+
+  .upload-box { padding: 23px 15px; }
+}
+</style>
+</head>
+
+<body>
+
+<!-- NAVIGATION -->
+<nav>
+  <a href="#" class="logo">ArtVerse<span>.</span></a>
+
+  <div class="nav-links" id="navLinks">
+    <a href="#home">Home</a>
+    <a href="#gallery">Gallery</a>
+    <a href="#artists">Artists</a>
+    <a href="#about">About</a>
+    <a href="#contact">Contact</a>
+  </div>
+
+  <div style="display:flex;gap:12px;align-items:center">
+    <a href="#upload" class="nav-btn">Upload Art</a>
+    <button class="menu-btn" onclick="toggleMenu()">☰</button>
+  </div>
+</nav>
+
+<!-- HERO -->
+<main>
+<div class="container">
+<section class="hero" id="home">
+
+  <div>
+    <div class="eyebrow">Where Creativity Lives</div>
+
+    <h1>Art is not just seen.<br>
+    It is <span>felt.</span></h1>
+
+    <p>
+      Welcome to ArtVerse Gallery, a creative space where
+      imagination meets expression. Discover unique artworks,
+      explore talented artists and bring creativity into your world.
+    </p>
+
+    <a href="#gallery" class="primary-btn">Explore Collection →</a>
+  </div>
+
+  <div class="hero-image">
+    <img src="https://images.unsplash.com/photo-1579783902614-a3fb3927b6a5?w=1000"
+         alt="Art gallery painting">
+    <div class="image-caption">
+      <strong>Art Beyond Boundaries</strong><br>
+      <span>Discover something extraordinary</span>
+    </div>
+  </div>
+
+</section>
+</div>
+
+<!-- GALLERY -->
+<section class="gallery-section" id="gallery">
+<div class="container">
+
+  <div class="section-heading">
+    <div>
+      <div class="eyebrow">Curated Collection</div>
+      <h2>Explore Artwork</h2>
+      <p>Discover art that speaks to your imagination.</p>
+    </div>
+  </div>
+
+  <div class="gallery-tools">
+    <input class="search-box" id="searchInput"
+           placeholder="Search paintings or artists..."
+           oninput="filterArt()">
+
+    <select class="filter-select" id="categoryFilter"
+            onchange="filterArt()">
+      <option value="all">All Categories</option>
+      <option value="Painting">Painting</option>
+      <option value="Abstract">Abstract</option>
+      <option value="Photography">Photography</option>
+      <option value="Digital Art">Digital Art</option>
+      <option value="Nature">Nature</option>
+    </select>
+  </div>
+
+  <div class="art-grid" id="artGrid">
+
+    <article class="art-card" data-category="Painting">
+      <div class="art-image">
+        <img src="https://images.unsplash.com/photo-1579783902614-a3fb3927b6a5?w=700"
+             alt="Classic painting">
+      </div>
+      <div class="art-info">
+        <h3>Golden Memories</h3>
+        <p class="artist-name">By Elena Rose</p>
+        <div class="art-bottom">
+          <span class="price">₹4,500</span>
+          <button class="buy-btn" onclick="buyArt('Golden Memories')">Enquire</button>
+        </div>
+      </div>
+    </article>
+
+    <article class="art-card" data-category="Abstract">
+      <div class="art-image">
+        <img src="https://images.unsplash.com/photo-1541961017774-22349e4a1262?w=700"
+             alt="Abstract artwork">
+      </div>
+      <div class="art-info">
+        <h3>Abstract Dreams</h3>
+        <p class="artist-name">By Noah James</p>
+        <div class="art-bottom">
+          <span class="price">₹6,200</span>
+          <button class="buy-btn" onclick="buyArt('Abstract Dreams')">Enquire</button>
+        </div>
+      </div>
+    </article>
+
+    <article class="art-card" data-category="Nature">
+      <div class="art-image">
+        <img src="https://images.unsplash.com/photo-1470252649378-9c29740c9fa8?w=700"
+             alt="Nature landscape">
+      </div>
+      <div class="art-info">
+        <h3>Peaceful Horizons</h3>
+        <p class="artist-name">By Sophia Miller</p>
+        <div class="art-bottom">
+          <span class="price">₹3,800</span>
+          <button class="buy-btn" onclick="buyArt('Peaceful Horizons')">Enquire</button>
+        </div>
+      </div>
+    </article>
+
+    <article class="art-card" data-category="Photography">
+      <div class="art-image">
+        <img src="https://images.unsplash.com/photo-1518837695005-2083093ee35b?w=700"
+             alt="Ocean photograph">
+      </div>
+      <div class="art-info">
+        <h3>Ocean Whispers</h3>
+        <p class="artist-name">By Daniel Smith</p>
+        <div class="art-bottom">
+          <span class="price">₹2,900</span>
+          <button class="buy-btn" onclick="buyArt('Ocean Whispers')">Enquire</button>
+        </div>
+      </div>
+    </article>
+
+    <article class="art-card" data-category="Digital Art">
+      <div class="art-image">
+        <img src="https://images.unsplash.com/photo-1549490349-8643362247b5?w=700"
+             alt="Colorful digital art">
+      </div>
+      <div class="art-info">
+        <h3>Colorful Thoughts</h3>
+        <p class="artist-name">By Olivia Clark</p>
+        <div class="art-bottom">
+          <span class="price">₹5,500</span>
+          <button class="buy-btn" onclick="buyArt('Colorful Thoughts')">Enquire</button>
+        </div>
+      </div>
+    </article>
+
+    <article class="art-card" data-category="Painting">
+      <div class="art-image">
+        <img src="https://images.unsplash.com/photo-1577083552431-6e5fd01aa342?w=700"
+             alt="Modern painting">
+      </div>
+      <div class="art-info">
+        <h3>Silent Emotions</h3>
+        <p class="artist-name">By Ava Wilson</p>
+        <div class="art-bottom">
+          <span class="price">₹4,100</span>
+          <button class="buy-btn" onclick="buyArt('Silent Emotions')">Enquire</button>
+        </div>
+      </div>
+    </article>
+
+  </div>
+</div>
+</section>
+
+<!-- ARTISTS -->
+<section id="artists">
+<div class="container">
+
+  <div class="section-heading">
+    <div>
+      <div class="eyebrow">Creative Minds</div>
+      <h2>Meet Our Artists</h2>
+      <p>The talented people behind the artwork.</p>
+    </div>
+  </div>
+
+  <div class="artist-grid">
+
+    <div class="artist-card">
+      <img src="https://images.unsplash.com/photo-1534528741775-53994a69daeb?w=300"
+           alt="Artist portrait">
+      <h3>Elena Rose</h3>
+      <p>Contemporary Painter</p>
+    </div>
+
+    <div class="artist-card">
+      <img src="https://images.unsplash.com/photo-1500648767791-00dcc994a43e?w=300"
+           alt="Artist portrait">
+      <h3>Noah James</h3>
+      <p>Abstract Artist</p>
+    </div>
+
+    <div class="artist-card">
+      <img src="https://images.unsplash.com/photo-1531123897727-8f129e1688ce?w=300"
+           alt="Artist portrait">
+      <h3>Sophia Miller</h3>
+      <p>Nature Artist</p>
+    </div>
+
+  </div>
+</div>
+</section>
+
+<!-- ABOUT -->
+<section class="about-section" id="about">
+<div class="container">
+  <div class="about-content">
+    <div class="eyebrow">Our Story</div>
+    <h2>Every Artwork Has a Story</h2>
+    <p>
+      ArtVerse Gallery is a place dedicated to celebrating creativity
+      and artistic expression. Our mission is to connect artists
+      with art lovers and create a space where every unique idea
+      receives appreciation. From traditional paintings to modern
+      digital creations, there is always something new to discover.
+    </p>
+  </div>
+</div>
+</section>
+
+<!-- UPLOAD -->
+<section class="upload-section" id="upload">
+<div class="container">
+
+  <div class="upload-box">
+    <div class="eyebrow">Share Your Creativity</div>
+    <h2>Showcase Your Artwork</h2>
+    <p>
+      Are you an artist? Submit your artwork details and preview
+      your creation in our gallery.
+    </p>
+
+    <form id="uploadForm">
+      <input class="form-input" id="artTitle"
+             placeholder="Artwork title" required>
+
+      <input class="form-input" id="artArtist"
+             placeholder="Artist name" required>
+
+      <input class="form-input" id="artPrice"
+             type="number" min="0" placeholder="Price in ₹" required>
+
+      <select class="form-input" id="artCategory" required>
+        <option value="">Select category</option>
+        <option>Painting</option>
+        <option>Abstract</option>
+        <option>Photography</option>
+        <option>Digital Art</option>
+        <option>Nature</option>
+      </select>
+
+      <input type="file" id="artFile"
+             accept="image/jpeg,image/png,image/webp" required>
+
+      <img id="preview" alt="Artwork preview">
+
+      <button class="primary-btn" type="submit">
+        Add Artwork to Gallery
+      </button>
+    </form>
+
+    <p id="uploadMessage" style="margin-top:15px"></p>
+  </div>
+
+</div>
+</section>
+
+<!-- CONTACT -->
+<section id="contact">
+<div class="container">
+  <div class="contact-grid">
+
+    <div class="contact-text">
+      <div class="eyebrow">Get In Touch</div>
+      <h2>Let's Talk About Art.</h2>
+      <p>
+        Have a question, want to exhibit your artwork, or interested
+        in purchasing a painting? Send us a message.
+      </p>
+    </div>
+
+    <form class="contact-form" id="contactForm">
+      <input class="form-input" id="contactName"
+             placeholder="Your name" required>
+
+      <input class="form-input" id="contactEmail"
+             type="email" placeholder="Your email" required>
+
+      <textarea class="form-input" id="contactMessage"
+                placeholder="Your message..." required></textarea>
+
+      <button class="primary-btn" type="submit">
+        Send Message →
+      </button>
+
+      <p id="contactStatus"
+         style="color:var(--gold);margin-top:12px"></p>
+    </form>
+
+  </div>
+</div>
+</section>
+
+</main>
+
+<!-- FOOTER -->
+<footer>
+  <p>© 2026 <span>ArtVerse Gallery.</span> All rights reserved.</p>
+  <p style="margin-top:10px">Where Creativity Lives.</p>
+</footer>
+
+<script>
+
+// MOBILE NAVIGATION
+function toggleMenu() {
+  document.getElementById('navLinks').classList.toggle('active');
+}
+
+document.querySelectorAll('.nav-links a').forEach(link => {
+  link.addEventListener('click', () => {
+    document.getElementById('navLinks').classList.remove('active');
+  });
+});
+
+// SEARCH AND FILTER
+function filterArt() {
+  const search = document.getElementById('searchInput')
+    .value.toLowerCase();
+
+  const category = document.getElementById('categoryFilter').value;
+
+  const cards = document.querySelectorAll('#artGrid .art-card');
+  let visible = 0;
+
+  cards.forEach(card => {
+    const text = card.innerText.toLowerCase();
+    const matchesSearch = text.includes(search);
+    const matchesCategory =
+      category === 'all' || card.dataset.category === category;
+
+    const show = matchesSearch && matchesCategory;
+    card.style.display = show ? '' : 'none';
+
+    if (show) visible++;
+  });
+
+  let message = document.getElementById('noResults');
+
+  if (!visible) {
+    if (!message) {
+      message = document.createElement('p');
+      message.id = 'noResults';
+      message.className = 'no-results';
+      message.textContent = 'No artwork found. Try another search.';
+      document.getElementById('artGrid').appendChild(message);
+    }
+  } else if (message) {
+    message.remove();
+  }
+}
+
+// ARTWORK ENQUIRY
+function buyArt(title) {
+  const email = 'your-email@example.com';
+
+  const subject = encodeURIComponent('Artwork enquiry: ' + title);
+  const body = encodeURIComponent(
+    'Hello ArtVerse Gallery,\n\nI am interested in: ' + title +
+    '\n\nPlease share more information.'
+  );
+
+  window.location.href =
+    'mailto:' + email + '?subject=' + subject + '&body=' + body;
+}
+
+// IMAGE PREVIEW
+const artFile = document.getElementById('artFile');
+const preview = document.getElementById('preview');
+
+let selectedImage = '';
+
+artFile.addEventListener('change', function() {
+  const file = this.files[0];
+
+  selectedImage = '';
+  preview.style.display = 'none';
+
+  if (!file) return;
+
+  if (!['image/jpeg','image/png','image/webp'].includes(file.type)) {
+    alert('Please select a JPG, PNG or WEBP image.');
+    this.value = '';
+    return;
+  }
+
+  if (file.size > 5 * 1024 * 1024) {
+    alert('Image size must be less than 5 MB.');
+    this.value = '';
+    return;
+  }
+
+  const reader = new FileReader();
+
+  reader.onload = function(e) {
+    selectedImage = e.target.result;
+    preview.src = selectedImage;
+    preview.style.display = 'block';
+  };
+
+  reader.readAsDataURL(file);
+});
+
+// ADD ARTWORK TO GALLERY
+document.getElementById('uploadForm')
+.addEventListener('submit', function(e) {
+  e.preventDefault();
+
+  if (!selectedImage) {
+    alert('Please select an artwork image.');
+    return;
+  }
+
+  const title = document.getElementById('artTitle').value.trim();
+  const artist = document.getElementById('artArtist').value.trim();
+  const price = document.getElementById('artPrice').value;
+  const category = document.getElementById('artCategory').value;
+
+  if (!title || !artist || !category || Number(price) < 0) return;
+
+  const card = document.createElement('article');
+  card.className = 'art-card';
+  card.dataset.category = category;
+
+  const imageBox = document.createElement('div');
+  imageBox.className = 'art-image';
+
+  const img = document.createElement('img');
+  img.src = selectedImage;
+  img.alt = title;
+
+  imageBox.appendChild(img);
+
+  const info = document.createElement('div');
+  info.className = 'art-info';
+
+  const heading = document.createElement('h3');
+  heading.textContent = title;
+
+  const artistName = document.createElement('p');
+  artistName.className = 'artist-name';
+  artistName.textContent = 'By ' + artist;
+
+  const bottom = document.createElement('div');
+  bottom.className = 'art-bottom';
+
+  const priceText = document.createElement('span');
+  priceText.className = 'price';
+  priceText.textContent = '₹' + Number(price).toLocaleString('en-IN');
+
+  const button = document.createElement('button');
+  button.className = 'buy-btn';
+  button.textContent = 'Enquire';
+  button.addEventListener('click', () => buyArt(title));
+
+  bottom.append(priceText, button);
+  info.append(heading, artistName, bottom);
+  card.append(imageBox, info);
+
+  document.getElementById('artGrid').prepend(card);
+
+  document.getElementById('uploadMessage').textContent =
+    'Artwork added to this gallery preview successfully!';
+
+  this.reset();
+  preview.style.display = 'none';
+  selectedImage = '';
+
+  filterArt();
+  document.getElementById('gallery').scrollIntoView();
+});
+
+// CONTACT FORM
+document.getElementById('contactForm')
+.addEventListener('submit', function(e) {
+  e.preventDefault();
+
+  const name = document.getElementById('contactName').value.trim();
+  const email = document.getElementById('contactEmail').value.trim();
+  const message = document.getElementById('contactMessage').value.trim();
+
+  const subject = encodeURIComponent('Message from ' + name);
+  const body = encodeURIComponent(
+    'Name: ' + name + '\nEmail: ' + email +
+    '\n\nMessage:\n' + message
+  );
+
+  document.getElementById('contactStatus').textContent =
+    'Opening your email application...';
+
+  window.location.href =
+    'mailto:your-email@example.com?subject=' + subject +
+    '&body=' + body;
+});
+
+</script>
+
+</body>
+</html>
