@@ -498,6 +498,47 @@ footer span {color:var(--gold)}
   .modal-content {padding:20px}
   .modal-info h2 {font-size:28px}
 }
+
+  .account-section {
+  padding: 70px 20px;
+  text-align: center;
+}
+
+.account-box {
+  max-width: 450px;
+  margin: auto;
+  padding: 30px;
+  background: #171717;
+  border: 1px solid #b89554;
+  border-radius: 14px;
+}
+
+.account-box input {
+  display: block;
+  width: 100%;
+  padding: 14px;
+  margin: 15px 0;
+  background: #252525;
+  color: white;
+  border: 1px solid #555;
+  border-radius: 7px;
+}
+
+.account-box button {
+  padding: 12px 20px;
+  margin: 8px;
+  background: #c49a52;
+  color: #111;
+  border: none;
+  border-radius: 7px;
+  cursor: pointer;
+  font-weight: bold;
+}
+
+#authMessage {
+  color: #c49a52;
+  margin-top: 15px;
+}
 </style>
 </head>
 
@@ -514,6 +555,7 @@ footer span {color:var(--gold)}
     <a href="#artists">Artists</a>
     <a href="#about">About</a>
     <a href="#contact">Contact</a>
+    <a href="#account">Account</a>
   </div>
 
   <div style="display:flex;gap:12px;align-items:center">
@@ -785,6 +827,38 @@ footer span {color:var(--gold)}
 </div>
 </section>
 
+<section class="account-section" id="account">
+  <div class="account-box">
+    <h2>Your ArtVerse Account</h2>
+    <p>Sign in or create an account to share your artwork.</p>
+
+    <div id="authForms">
+      <input type="email" id="authEmail"
+        placeholder="Enter your email" required>
+
+      <input type="password" id="authPassword"
+        placeholder="Enter password (minimum 6 characters)" required>
+
+      <button type="button" onclick="registerUser()">
+        Create Account
+      </button>
+
+      <button type="button" onclick="loginUser()">
+        Login
+      </button>
+    </div>
+
+    <div id="userPanel" hidden>
+      <p>Logged in as:</p>
+      <strong id="userEmail"></strong>
+      <button type="button" onclick="logoutUser()">
+        Logout
+      </button>
+    </div>
+
+    <p id="authMessage"></p>
+  </div>
+</section>
 </main>
 
 <!-- ARTWORK DETAILS MODAL -->
@@ -1225,7 +1299,107 @@ document.getElementById('contactForm')
     'mailto:your-email@example.com?subject=' +
     subject + '&body=' + body;
 });
+// REGISTER USER
+async function registerUser() {
+  if (!supabaseClient) {
+    showAuthMessage("Supabase is not configured.");
+    return;
+  }
 
+  const email = document.getElementById("authEmail").value.trim();
+  const password = document.getElementById("authPassword").value;
+
+  if (!email || password.length < 6) {
+    showAuthMessage("Enter a valid email and password of at least 6 characters.");
+    return;
+  }
+
+  const { data, error } = await supabaseClient.auth.signUp({
+    email: email,
+    password: password
+  });
+
+  if (error) {
+    showAuthMessage(error.message);
+    return;
+  }
+
+  if (data.session) {
+    showAuthMessage("Account created successfully!");
+  } else {
+    showAuthMessage("Account created! Check your email to confirm your account.");
+  }
+
+  await updateAuthUI();
+}
+
+
+// LOGIN USER
+async function loginUser() {
+  if (!supabaseClient) {
+    showAuthMessage("Supabase is not configured.");
+    return;
+  }
+
+  const email = document.getElementById("authEmail").value.trim();
+  const password = document.getElementById("authPassword").value;
+
+  const { error } = await supabaseClient.auth.signInWithPassword({
+    email: email,
+    password: password
+  });
+
+  if (error) {
+    showAuthMessage(error.message);
+    return;
+  }
+
+  showAuthMessage("Login successful!");
+  await updateAuthUI();
+}
+
+
+// LOGOUT USER
+async function logoutUser() {
+  const { error } = await supabaseClient.auth.signOut();
+
+  if (error) {
+    showAuthMessage(error.message);
+    return;
+  }
+
+  showAuthMessage("You have logged out.");
+  await updateAuthUI();
+}
+
+
+// UPDATE ACCOUNT DISPLAY
+async function updateAuthUI() {
+  if (!supabaseClient) return;
+
+  const { data } = await supabaseClient.auth.getUser();
+  const user = data.user;
+
+  document.getElementById("authForms").hidden = !!user;
+  document.getElementById("userPanel").hidden = !user;
+
+  document.getElementById("userEmail").textContent =
+    user ? user.email : "";
+}
+
+
+// SHOW MESSAGES
+function showAuthMessage(message) {
+  document.getElementById("authMessage").textContent = message;
+}
+
+
+// CHECK LOGIN STATUS
+supabaseClient?.auth.onAuthStateChange(() => {
+  updateAuthUI();
+});
+
+updateAuthUI();
 // =====================================
 // 10. START WEBSITE
 // =====================================
