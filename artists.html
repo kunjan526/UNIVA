@@ -1,0 +1,214 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Artists | ArtVerse Gallery</title>
+
+<link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700&family=Playfair+Display:wght@600;700&display=swap" rel="stylesheet">
+
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+
+<style>
+*{box-sizing:border-box}
+body{margin:0;background:#101010;color:#f5f0e8;font-family:'DM Sans',sans-serif}
+header{padding:20px 7%;display:flex;justify-content:space-between;align-items:center;border-bottom:1px solid #292929}
+.logo{font-family:'Playfair Display';font-size:25px;color:#d8b36a}
+nav a{color:#ddd;text-decoration:none;margin-left:20px;font-size:14px}
+nav a:hover{color:#d8b36a}
+main{max-width:1200px;margin:auto;padding:55px 7%}
+h1,h2{font-family:'Playfair Display',serif}
+h1{font-size:clamp(34px,6vw,55px);margin:0 0 12px}
+.intro{color:#aaa;margin-bottom:35px}
+.controls{display:flex;gap:12px;flex-wrap:wrap;margin-bottom:30px}
+input,select{background:#1d1d1d;border:1px solid #444;color:white;padding:13px;border-radius:8px;font:inherit}
+input{flex:1;min-width:200px}
+select{min-width:180px}
+.grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(250px,1fr));gap:22px}
+.card{background:#1b1b1b;border:1px solid #303030;border-radius:13px;overflow:hidden}
+.card-body{padding:20px}
+.avatar{width:100%;height:210px;object-fit:cover;background:#292929}
+.card h2{font-size:23px;margin:0 0 5px}
+.specialty{color:#d8b36a;font-size:13px}
+.bio{color:#aaa;font-size:14px;line-height:1.6;min-height:45px}
+.portfolio{color:#d8b36a;text-decoration:none;font-size:13px}
+.artworks{margin-top:16px;border-top:1px solid #333;padding-top:12px}
+.artworks h3{font-size:13px;color:#ddd}
+.art-list{display:flex;gap:9px;overflow-x:auto}
+.art-list img{width:75px;height:75px;object-fit:cover;border-radius:7px}
+.status{color:#aaa;padding:25px 0}
+footer{text-align:center;padding:25px;color:#777;border-top:1px solid #292929}
+button{background:#d8b36a;border:0;padding:10px 16px;border-radius:7px;font-weight:700;cursor:pointer}
+@media(max-width:600px){header{padding:18px 5%;flex-wrap:wrap;gap:12px}nav a{margin-left:10px}main{padding:35px 5%}}
+</style>
+</head>
+
+<body>
+
+<header>
+  <div class="logo">ArtVerse Gallery</div>
+  <nav>
+    <a href="index.html">Home</a>
+    <a href="artists.html">Artists</a>
+    <a href="profile.html">My Profile</a>
+  </nav>
+</header>
+
+<main>
+  <h1>Meet the Artists</h1>
+  <p class="intro">Discover creative minds and explore their artwork.</p>
+
+  <div class="controls">
+    <input id="search" placeholder="Search artists by name...">
+    <select id="specialty">
+      <option value="">All specialties</option>
+    </select>
+  </div>
+
+  <div id="message" class="status">Loading artists...</div>
+  <div id="artistGrid" class="grid"></div>
+</main>
+
+<footer>© 2026 ArtVerse Gallery</footer>
+
+<script>
+const SUPABASE_URL = 'https://fdslflmmzkjjplaitgqk.supabase.co';
+const SUPABASE_KEY = 'sb_publishable_K2XhuriTpmvTagavr_PJLA_lkvG_Z20';
+
+const db = window.supabase.createClient(SUPABASE_URL, SUPABASE_KEY);
+
+let artists = [];
+
+const grid = document.getElementById('artistGrid');
+const message = document.getElementById('message');
+const search = document.getElementById('search');
+const specialty = document.getElementById('specialty');
+
+function safeUrl(value) {
+  try {
+    const url = new URL(value);
+    return ['https:', 'http:'].includes(url.protocol) ? url.href : '';
+  } catch {
+    return '';
+  }
+}
+
+function escapeHTML(value='') {
+  return String(value).replace(/[&<>"']/g, char => ({
+    '&':'&amp;',
+    '<':'&lt;',
+    '>':'&gt;',
+    '"':'&quot;',
+    "'":'&#39;'
+  })[char]);
+}
+
+async function loadArtists() {
+  message.textContent = 'Loading artists...';
+
+  const {data, error} = await db
+    .from('artist_profiles')
+    .select('user_id, display_name, bio, specialty, avatar_url, portfolio_url')
+    .order('display_name');
+
+  if(error) {
+    message.textContent = 'Could not load artists: ' + error.message;
+    return;
+  }
+
+  artists = data || [];
+
+  const specialties = [...new Set(
+    artists.map(a => a.specialty).filter(Boolean)
+  )].sort();
+
+  specialty.innerHTML =
+    '<option value="">All specialties</option>' +
+    specialties.map(s =>
+      `<option value="${escapeHTML(s)}">${escapeHTML(s)}</option>`
+    ).join('');
+
+  renderArtists();
+}
+
+async function renderArtists() {
+  const term = search.value.toLowerCase().trim();
+  const selected = specialty.value;
+
+  const filtered = artists.filter(a =>
+    (a.display_name || '').toLowerCase().includes(term) &&
+    (!selected || a.specialty === selected)
+  );
+
+  if(!filtered.length) {
+    grid.innerHTML = '';
+    message.textContent = 'No artists found.';
+    return;
+  }
+
+  message.textContent = `${filtered.length} artist(s) found.`;
+
+  grid.innerHTML = filtered.map((a, index) => {
+    const avatar = safeUrl(a.avatar_url);
+    const portfolio = safeUrl(a.portfolio_url);
+
+    return `
+      <article class="card">
+        <img class="avatar"
+          src="${avatar || 'https://placehold.co/500x350/292929/d8b36a?text=Artist'}"
+          alt="Artist profile picture">
+        <div class="card-body">
+          <h2>${escapeHTML(a.display_name)}</h2>
+          <div class="specialty">${escapeHTML(a.specialty || 'Independent Artist')}</div>
+          <p class="bio">${escapeHTML(a.bio || 'This artist has not added a biography yet.')}</p>
+          ${portfolio ? `<a class="portfolio" href="${portfolio}" target="_blank" rel="noopener noreferrer">Visit Portfolio ↗</a>` : ''}
+          <div class="artworks">
+            <h3>Approved Artwork</h3>
+            <div class="art-list" id="art-${index}">Loading...</div>
+          </div>
+        </div>
+      </article>
+    `;
+  }).join('');
+
+  filtered.forEach((artist, index) => loadArtistArtworks(artist, index));
+}
+
+async function loadArtistArtworks(artist, index) {
+  const container = document.getElementById(`art-${index}`);
+  if(!container) return;
+
+  const {data, error} = await db
+    .from('artworks')
+    .select('title, image_url')
+    .eq('user_id', artist.user_id)
+    .eq('status', 'approved')
+    .limit(8);
+
+  if(error) {
+    container.textContent = 'Artwork unavailable.';
+    return;
+  }
+
+  if(!data || !data.length) {
+    container.textContent = 'No approved artworks yet.';
+    return;
+  }
+
+  container.innerHTML = data.map(art => {
+    const image = safeUrl(art.image_url);
+    return image
+      ? `<img src="${image}" alt="${escapeHTML(art.title)}" title="${escapeHTML(art.title)}">`
+      : '';
+  }).join('') || 'No artwork images available.';
+}
+
+search.addEventListener('input', renderArtists);
+specialty.addEventListener('change', renderArtists);
+
+loadArtists();
+</script>
+
+</body>
+</html>
