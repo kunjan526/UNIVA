@@ -1,0 +1,401 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Account | ArtVerse Gallery</title>
+
+<link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700&family=Playfair+Display:wght@600;700&display=swap" rel="stylesheet">
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+
+<style>
+* {
+  box-sizing: border-box;
+  margin: 0;
+  padding: 0;
+}
+
+body {
+  min-height: 100vh;
+  background: #10100f;
+  color: #f5f0e8;
+  font-family: 'DM Sans', sans-serif;
+  display: flex;
+  flex-direction: column;
+}
+
+header {
+  padding: 22px 7%;
+  border-bottom: 1px solid #302c25;
+}
+
+.logo {
+  color: #d2ad70;
+  font-family: 'Playfair Display', serif;
+  font-size: 25px;
+  text-decoration: none;
+}
+
+main {
+  flex: 1;
+  display: grid;
+  place-items: center;
+  padding: 45px 18px;
+}
+
+.auth-card {
+  width: 100%;
+  max-width: 440px;
+  padding: 38px;
+  background: #191917;
+  border: 1px solid #393327;
+  border-radius: 16px;
+}
+
+h1 {
+  font-family: 'Playfair Display', serif;
+  font-size: 34px;
+  margin-bottom: 10px;
+}
+
+.subtitle {
+  color: #aaa49a;
+  margin-bottom: 28px;
+  line-height: 1.6;
+}
+
+.tabs {
+  display: flex;
+  gap: 10px;
+  margin-bottom: 25px;
+}
+
+.tabs button {
+  flex: 1;
+  padding: 12px;
+  background: #25241f;
+  border: 1px solid #444033;
+  color: #aaa49a;
+  border-radius: 7px;
+  cursor: pointer;
+}
+
+.tabs button.active {
+  background: #c5a36a;
+  color: #17130c;
+  border-color: #c5a36a;
+}
+
+label {
+  display: block;
+  margin: 15px 0 7px;
+  color: #ded6c8;
+  font-size: 14px;
+}
+
+input {
+  width: 100%;
+  padding: 14px;
+  background: #252522;
+  border: 1px solid #46443d;
+  border-radius: 7px;
+  color: white;
+  outline: none;
+}
+
+input:focus {
+  border-color: #c5a36a;
+}
+
+.password-wrap {
+  display: flex;
+  gap: 8px;
+}
+
+.password-wrap input {
+  flex: 1;
+}
+
+.show-btn {
+  padding: 0 12px;
+  background: #34322b;
+  border: 1px solid #555044;
+  color: white;
+  border-radius: 7px;
+  cursor: pointer;
+}
+
+.main-btn {
+  width: 100%;
+  padding: 14px;
+  margin-top: 23px;
+  background: #c5a36a;
+  color: #17130c;
+  border: none;
+  border-radius: 7px;
+  font-weight: 700;
+  cursor: pointer;
+}
+
+.main-btn:disabled {
+  opacity: 0.6;
+  cursor: wait;
+}
+
+.extra {
+  text-align: center;
+  margin-top: 20px;
+  font-size: 14px;
+  color: #aaa49a;
+}
+
+a {
+  color: #d2ad70;
+  text-decoration: none;
+}
+
+.message {
+  margin-top: 18px;
+  color: #d2ad70;
+  font-size: 14px;
+  line-height: 1.5;
+  overflow-wrap: anywhere;
+}
+
+.hidden {
+  display: none;
+}
+
+.back {
+  text-align: center;
+  margin-top: 24px;
+}
+
+@media(max-width:480px) {
+  .auth-card {
+    padding: 26px 20px;
+  }
+}
+</style>
+</head>
+
+<body>
+
+<header>
+  <a class="logo" href="index.html">ArtVerse Gallery.</a>
+</header>
+
+<main>
+  <div class="auth-card">
+
+    <h1 id="heading">Welcome Back</h1>
+    <p class="subtitle" id="subtitle">
+      Sign in to continue your artistic journey.
+    </p>
+
+    <div class="tabs">
+      <button id="loginTab" class="active" type="button"
+        onclick="showForm('login')">Login</button>
+
+      <button id="signupTab" type="button"
+        onclick="showForm('signup')">Register</button>
+    </div>
+
+    <form id="loginForm">
+      <label for="loginEmail">Email Address</label>
+      <input type="email" id="loginEmail" required
+        autocomplete="email">
+
+      <label for="loginPassword">Password</label>
+      <div class="password-wrap">
+        <input type="password" id="loginPassword" required
+          autocomplete="current-password">
+        <button class="show-btn" type="button"
+          onclick="togglePassword('loginPassword',this)">Show</button>
+      </div>
+
+      <p class="extra">
+        <a href="#" onclick="resetPassword(event)">Forgot password?</a>
+      </p>
+
+      <button class="main-btn" type="submit">Login</button>
+    </form>
+
+    <form id="signupForm" class="hidden">
+      <label for="signupEmail">Email Address</label>
+      <input type="email" id="signupEmail" required
+        autocomplete="email">
+
+      <label for="signupPassword">Create Password</label>
+      <div class="password-wrap">
+        <input type="password" id="signupPassword"
+          minlength="6" required autocomplete="new-password">
+        <button class="show-btn" type="button"
+          onclick="togglePassword('signupPassword',this)">Show</button>
+      </div>
+
+      <button class="main-btn" type="submit">
+        Create Account
+      </button>
+    </form>
+
+    <p class="message" id="message" role="status"
+      aria-live="polite"></p>
+
+    <div class="back">
+      <a href="index.html">← Back to Gallery</a>
+    </div>
+
+  </div>
+</main>
+
+<script>
+const SUPABASE_URL = 'https://fdslflmmzkjjplaitgqk.supabase.co';
+const SUPABASE_KEY = 'sb_publishable_K2XhuriTpmvTagavr_PJLA_lkvG_Z20';
+
+const client = window.supabase.createClient(
+  SUPABASE_URL,
+  SUPABASE_KEY
+);
+
+const message = document.getElementById('message');
+
+function showMessage(text) {
+  message.textContent = text;
+}
+
+function showForm(type) {
+  const isLogin = type === 'login';
+
+  document.getElementById('loginForm').classList.toggle('hidden', !isLogin);
+  document.getElementById('signupForm').classList.toggle('hidden', isLogin);
+
+  document.getElementById('loginTab').classList.toggle('active', isLogin);
+  document.getElementById('signupTab').classList.toggle('active', !isLogin);
+
+  document.getElementById('heading').textContent =
+    isLogin ? 'Welcome Back' : 'Join ArtVerse';
+
+  document.getElementById('subtitle').textContent =
+    isLogin
+      ? 'Sign in to continue your artistic journey.'
+      : 'Create an account and share your creativity.';
+
+  showMessage('');
+}
+
+function togglePassword(id, button) {
+  const field = document.getElementById(id);
+  const visible = field.type === 'password';
+
+  field.type = visible ? 'text' : 'password';
+  button.textContent = visible ? 'Hide' : 'Show';
+}
+
+function setLoading(form, loading) {
+  const button = form.querySelector('.main-btn');
+  button.disabled = loading;
+  button.textContent = loading ? 'Please wait...' :
+    (form.id === 'loginForm' ? 'Login' : 'Create Account');
+}
+
+// LOGIN
+document.getElementById('loginForm').addEventListener('submit', async (event) => {
+  event.preventDefault();
+
+  const form = event.currentTarget;
+  const email = document.getElementById('loginEmail').value.trim();
+  const password = document.getElementById('loginPassword').value;
+
+  setLoading(form, true);
+  showMessage('');
+
+  try {
+    const { error } = await client.auth.signInWithPassword({
+      email,
+      password
+    });
+
+    if (error) throw error;
+
+    showMessage('Login successful! Redirecting...');
+    window.location.href = 'index.html';
+
+  } catch (error) {
+    showMessage(error.message);
+  } finally {
+    setLoading(form, false);
+  }
+});
+
+// REGISTER
+document.getElementById('signupForm').addEventListener('submit', async (event) => {
+  event.preventDefault();
+
+  const form = event.currentTarget;
+  const email = document.getElementById('signupEmail').value.trim();
+  const password = document.getElementById('signupPassword').value;
+
+  setLoading(form, true);
+  showMessage('');
+
+  try {
+    const { data, error } = await client.auth.signUp({
+      email,
+      password,
+      options: {
+        emailRedirectTo: window.location.origin + '/index.html'
+      }
+    });
+
+    if (error) throw error;
+
+    if (data.session) {
+      showMessage('Account created! Redirecting...');
+      window.location.href = 'index.html';
+    } else {
+      showMessage('Account created! Please check your email and confirm your account before logging in.');
+    }
+
+  } catch (error) {
+    showMessage(error.message);
+  } finally {
+    setLoading(form, false);
+  }
+});
+
+// FORGOT PASSWORD
+async function resetPassword(event) {
+  event.preventDefault();
+
+  const email = document.getElementById('loginEmail').value.trim();
+
+  if (!email) {
+    showMessage('Enter your email address first.');
+    return;
+  }
+
+  const { error } = await client.auth.resetPasswordForEmail(email, {
+    redirectTo: window.location.origin + '/login.html'
+  });
+
+  if (error) {
+    showMessage(error.message);
+  } else {
+    showMessage('If an account exists for that email, a password reset link will be sent.');
+  }
+}
+
+// ALREADY LOGGED IN?
+(async function checkUser() {
+  const { data } = await client.auth.getUser();
+
+  if (data.user) {
+    window.location.href = 'index.html';
+  }
+})();
+</script>
+
+</body>
+</html>
