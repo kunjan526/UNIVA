@@ -159,7 +159,12 @@ async function renderArtists() {
           src="${avatar || 'https://placehold.co/500x350/292929/d8b36a?text=Artist'}"
           alt="Artist profile picture">
         <div class="card-body">
-          <h2>${escapeHTML(a.display_name)}</h2>
+         <h2>
+  <a href="artist.html?id=${encodeURIComponent(a.user_id)}"
+     style="color:inherit;text-decoration:none">
+    ${escapeHTML(a.display_name)}
+  </a>
+</h2>
           <div class="specialty">${escapeHTML(a.specialty || 'Independent Artist')}</div>
           <p class="bio">${escapeHTML(a.bio || 'This artist has not added a biography yet.')}</p>
           ${portfolio ? `<a class="portfolio" href="${portfolio}" target="_blank" rel="noopener noreferrer">Visit Portfolio ↗</a>` : ''}
