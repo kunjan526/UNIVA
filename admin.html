@@ -1,1 +1,555 @@
-admin
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Admin Dashboard | ArtVerse</title>
+
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+
+<link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700&family=Playfair+Display:wght@600;700&display=swap" rel="stylesheet">
+
+<style>
+* {
+  box-sizing: border-box;
+  margin: 0;
+  padding: 0;
+}
+
+body {
+  background: #10100f;
+  color: #f5f0e8;
+  font-family: 'DM Sans', sans-serif;
+}
+
+header {
+  padding: 20px 5%;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 15px;
+  flex-wrap: wrap;
+  border-bottom: 1px solid #343027;
+}
+
+.logo {
+  color: #d2ad70;
+  font-family: 'Playfair Display', serif;
+  font-size: 25px;
+  text-decoration: none;
+}
+
+.header-right {
+  display: flex;
+  align-items: center;
+  gap: 15px;
+}
+
+button {
+  cursor: pointer;
+  border: none;
+  border-radius: 7px;
+  padding: 11px 17px;
+  font-weight: 700;
+}
+
+.logout {
+  background: #c5a36a;
+  color: #17130c;
+}
+
+main {
+  max-width: 1250px;
+  margin: auto;
+  padding: 35px 20px;
+}
+
+h1 {
+  font-family: 'Playfair Display', serif;
+  font-size: 35px;
+  margin-bottom: 8px;
+}
+
+.subtitle {
+  color: #aaa49a;
+  margin-bottom: 30px;
+}
+
+.stats {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 16px;
+  margin-bottom: 30px;
+}
+
+.stat {
+  background: #1b1b18;
+  border: 1px solid #373329;
+  border-radius: 12px;
+  padding: 22px;
+}
+
+.stat p {
+  color: #aaa49a;
+  margin-bottom: 10px;
+}
+
+.stat h2 {
+  color: #d2ad70;
+  font-size: 30px;
+}
+
+.tabs {
+  display: flex;
+  gap: 10px;
+  flex-wrap: wrap;
+  margin-bottom: 25px;
+}
+
+.tabs button {
+  background: #24231f;
+  color: #ddd;
+  border: 1px solid #494438;
+}
+
+.tabs button.active {
+  background: #c5a36a;
+  color: #17130c;
+}
+
+.art-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(250px, 1fr));
+  gap: 20px;
+}
+
+.art-card {
+  background: #1b1b18;
+  border: 1px solid #39352c;
+  border-radius: 12px;
+  overflow: hidden;
+}
+
+.art-card img {
+  width: 100%;
+  height: 220px;
+  object-fit: cover;
+  background: #292820;
+}
+
+.art-info {
+  padding: 17px;
+}
+
+.art-info h3 {
+  font-family: 'Playfair Display', serif;
+  font-size: 21px;
+  margin-bottom: 8px;
+  overflow-wrap: anywhere;
+}
+
+.artist {
+  color: #c5a36a;
+  margin-bottom: 10px;
+}
+
+.description {
+  color: #aaa49a;
+  line-height: 1.5;
+  margin: 12px 0;
+  overflow-wrap: anywhere;
+}
+
+.price {
+  margin-bottom: 12px;
+}
+
+.status {
+  display: inline-block;
+  padding: 6px 10px;
+  background: #343128;
+  border-radius: 20px;
+  font-size: 12px;
+  text-transform: capitalize;
+  margin-bottom: 13px;
+}
+
+.actions {
+  display: flex;
+  gap: 8px;
+}
+
+.actions button {
+  flex: 1;
+  padding: 10px 8px;
+}
+
+.approve {
+  background: #34764c;
+  color: white;
+}
+
+.reject {
+  background: #a33e3e;
+  color: white;
+}
+
+.message {
+  color: #d2ad70;
+  margin: 15px 0;
+  line-height: 1.5;
+}
+
+.empty {
+  color: #aaa49a;
+  padding: 35px;
+  background: #1b1b18;
+  border-radius: 12px;
+  text-align: center;
+}
+
+.hidden {
+  display: none !important;
+}
+
+@media(max-width:650px) {
+  .stats {
+    grid-template-columns: 1fr;
+  }
+
+  h1 {
+    font-size: 29px;
+  }
+}
+</style>
+</head>
+
+<body>
+
+<header>
+  <a href="index.html" class="logo">ArtVerse Gallery.</a>
+
+  <div class="header-right">
+    <span id="adminEmail"></span>
+    <button class="logout" onclick="logoutAdmin()">Logout</button>
+  </div>
+</header>
+
+<main id="dashboard" class="hidden">
+
+  <h1>Admin Dashboard</h1>
+  <p class="subtitle">
+    Manage artwork submissions and your gallery.
+  </p>
+
+  <div class="stats">
+    <div class="stat">
+      <p>Pending Artwork</p>
+      <h2 id="pendingCount">0</h2>
+    </div>
+
+    <div class="stat">
+      <p>Approved Artwork</p>
+      <h2 id="approvedCount">0</h2>
+    </div>
+
+    <div class="stat">
+      <p>Rejected Artwork</p>
+      <h2 id="rejectedCount">0</h2>
+    </div>
+  </div>
+
+  <div class="tabs">
+    <button class="active" onclick="changeTab('pending', this)">
+      Pending
+    </button>
+
+    <button onclick="changeTab('approved', this)">
+      Approved
+    </button>
+
+    <button onclick="changeTab('rejected', this)">
+      Rejected
+    </button>
+
+    <button onclick="changeTab('all', this)">
+      All Artwork
+    </button>
+  </div>
+
+  <p class="message" id="dashboardMessage" role="status"></p>
+
+  <div id="artGrid" class="art-grid"></div>
+
+</main>
+
+<script>
+// SUPABASE CONFIGURATION
+const SUPABASE_URL = 'https://fdslflmmzkjjplaitgqk.supabase.co';
+const SUPABASE_KEY = 'sb_publishable_K2XhuriTpmvTagavr_PJLA_lkvG_Z20';
+
+const client = window.supabase.createClient(
+  SUPABASE_URL,
+  SUPABASE_KEY
+);
+
+let artworks = [];
+let currentTab = 'pending';
+let busy = false;
+
+const grid = document.getElementById('artGrid');
+const message = document.getElementById('dashboardMessage');
+
+function showMessage(text) {
+  message.textContent = text;
+}
+
+// CHECK ADMIN ACCESS
+async function checkAdmin() {
+  showMessage('Checking administrator access...');
+
+  const { data: userData, error: userError } =
+    await client.auth.getUser();
+
+  if (userError || !userData.user) {
+    window.location.replace('login.html');
+    return;
+  }
+
+  const user = userData.user;
+
+  // Check whether this user exists in admin_users
+  const { data: admin, error } = await client
+    .from('admin_users')
+    .select('user_id')
+    .eq('user_id', user.id)
+    .maybeSingle();
+
+  if (error) {
+    showMessage('Could not verify administrator access: ' + error.message);
+    return;
+  }
+
+  if (!admin) {
+    document.body.innerHTML = `
+      <main style="text-align:center;padding:100px 20px">
+        <h1>Access Denied</h1>
+        <p>You are not an authorized administrator.</p>
+        <p style="margin-top:20px">
+          <a href="index.html" style="color:#d2ad70">
+            Return to Gallery
+          </a>
+        </p>
+      </main>
+    `;
+    return;
+  }
+
+  document.getElementById('adminEmail').textContent = user.email;
+  document.getElementById('dashboard').classList.remove('hidden');
+
+  await loadArtwork();
+}
+
+
+// LOAD ARTWORK
+async function loadArtwork() {
+  showMessage('Loading artwork...');
+
+  const { data, error } = await client
+    .from('artworks')
+    .select('*')
+    .order('created_at', { ascending: false });
+
+  if (error) {
+    showMessage('Unable to load artwork: ' + error.message);
+    return;
+  }
+
+  artworks = data || [];
+  updateStats();
+  renderArtwork();
+}
+
+
+// UPDATE COUNTS
+function updateStats() {
+  document.getElementById('pendingCount').textContent =
+    artworks.filter(a => a.status === 'pending').length;
+
+  document.getElementById('approvedCount').textContent =
+    artworks.filter(a => a.status === 'approved').length;
+
+  document.getElementById('rejectedCount').textContent =
+    artworks.filter(a => a.status === 'rejected').length;
+}
+
+
+// CHANGE TAB
+function changeTab(tab, button) {
+  currentTab = tab;
+
+  document.querySelectorAll('.tabs button').forEach(btn => {
+    btn.classList.remove('active');
+  });
+
+  button.classList.add('active');
+
+  renderArtwork();
+}
+
+
+// DISPLAY ARTWORK
+function renderArtwork() {
+  grid.replaceChildren();
+
+  const filtered = currentTab === 'all'
+    ? artworks
+    : artworks.filter(a => a.status === currentTab);
+
+  if (!filtered.length) {
+    const empty = document.createElement('div');
+    empty.className = 'empty';
+    empty.textContent = 'No artwork found in this section.';
+    grid.appendChild(empty);
+    return;
+  }
+
+  filtered.forEach(art => {
+    const card = document.createElement('article');
+    card.className = 'art-card';
+
+    const img = document.createElement('img');
+    img.alt = art.title || 'Artwork preview';
+    img.loading = 'lazy';
+    img.src = art.image_url || '';
+    img.addEventListener('error', () => {
+      img.alt = 'Artwork image unavailable';
+      img.removeAttribute('src');
+    });
+
+    const info = document.createElement('div');
+    info.className = 'art-info';
+
+    const title = document.createElement('h3');
+    title.textContent = art.title || 'Untitled';
+
+    const artist = document.createElement('p');
+    artist.className = 'artist';
+    artist.textContent = 'Artist: ' + (art.artist || 'Unknown');
+
+    const description = document.createElement('p');
+    description.className = 'description';
+    description.textContent = art.description || 'No description provided.';
+
+    const price = document.createElement('p');
+    price.className = 'price';
+    price.textContent = 'Price: ' +
+      (art.price ? '₹' + art.price : 'Not specified');
+
+    const status = document.createElement('span');
+    status.className = 'status';
+    status.textContent = art.status || 'Unknown';
+
+    info.append(title, artist, description, price, status);
+
+    if (art.status === 'pending') {
+      const actions = document.createElement('div');
+      actions.className = 'actions';
+
+      const approve = document.createElement('button');
+      approve.className = 'approve';
+      approve.textContent = 'Approve';
+      approve.addEventListener('click', () => {
+        updateArtworkStatus(art.id, 'approved');
+      });
+
+      const reject = document.createElement('button');
+      reject.className = 'reject';
+      reject.textContent = 'Reject';
+      reject.addEventListener('click', () => {
+        updateArtworkStatus(art.id, 'rejected');
+      });
+
+      actions.append(approve, reject);
+      info.appendChild(actions);
+    }
+
+    if (art.status === 'rejected') {
+      const restore = document.createElement('button');
+      restore.className = 'approve';
+      restore.textContent = 'Approve Artwork';
+      restore.style.width = '100%';
+      restore.addEventListener('click', () => {
+        updateArtworkStatus(art.id, 'approved');
+      });
+      info.appendChild(restore);
+    }
+
+    card.append(img, info);
+    grid.appendChild(card);
+  });
+
+  showMessage(filtered.length + ' artwork item(s) displayed.');
+}
+
+
+// UPDATE ARTWORK STATUS
+async function updateArtworkStatus(id, status) {
+  if (busy) return;
+
+  const action = status === 'approved' ? 'approve' : 'reject';
+
+  if (!confirm('Are you sure you want to ' + action + ' this artwork?')) {
+    return;
+  }
+
+  busy = true;
+  showMessage('Updating artwork...');
+
+  try {
+    const { data, error } = await client
+      .from('artworks')
+      .update({ status: status })
+      .eq('id', id)
+      .select('id');
+
+    if (error) throw error;
+
+    if (!data || data.length === 0) {
+      throw new Error('No artwork was updated. Check your database permissions.');
+    }
+
+    showMessage('Artwork ' + status + ' successfully!');
+
+    await loadArtwork();
+
+  } catch (error) {
+    showMessage('Update failed: ' + error.message);
+  } finally {
+    busy = false;
+  }
+}
+
+
+// LOGOUT
+async function logoutAdmin() {
+  const { error } = await client.auth.signOut();
+
+  if (error) {
+    showMessage(error.message);
+    return;
+  }
+
+  window.location.replace('login.html');
+}
+
+
+// START DASHBOARD
+checkAdmin();
+</script>
+
+</body>
+</html>
+
