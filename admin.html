@@ -401,6 +401,7 @@ function changeTab(tab, button) {
 
 
 // DISPLAY ARTWORK
+
 function renderArtwork() {
   grid.replaceChildren();
 
@@ -421,13 +422,9 @@ function renderArtwork() {
     card.className = 'art-card';
 
     const img = document.createElement('img');
-    img.alt = art.title || 'Artwork preview';
-    img.loading = 'lazy';
     img.src = art.image_url || '';
-    img.addEventListener('error', () => {
-      img.alt = 'Artwork image unavailable';
-      img.removeAttribute('src');
-    });
+    img.alt = art.title || 'Artwork';
+    img.loading = 'lazy';
 
     const info = document.createElement('div');
     info.className = 'art-info';
@@ -441,7 +438,7 @@ function renderArtwork() {
 
     const description = document.createElement('p');
     description.className = 'description';
-    description.textContent = art.description || 'No description provided.';
+    description.textContent = art.description || 'No description';
 
     const price = document.createElement('p');
     price.className = 'price';
@@ -450,9 +447,27 @@ function renderArtwork() {
 
     const status = document.createElement('span');
     status.className = 'status';
-    status.textContent = art.status || 'Unknown';
+    status.textContent = art.status;
 
-    info.append(title, artist, description, price, status);
+    const editButton = document.createElement('button');
+    editButton.textContent = 'Edit Artwork';
+    editButton.style.width = '100%';
+    editButton.style.marginTop = '10px';
+    editButton.style.background = '#c5a36a';
+    editButton.addEventListener('click', () => editArtwork(art));
+
+    const deleteButton = document.createElement('button');
+    deleteButton.textContent = 'Delete Artwork';
+    deleteButton.style.width = '100%';
+    deleteButton.style.marginTop = '8px';
+    deleteButton.style.background = '#a33e3e';
+    deleteButton.style.color = 'white';
+    deleteButton.addEventListener('click', () => deleteArtwork(art));
+
+    info.append(
+      title, artist, description, price, status,
+      editButton, deleteButton
+    );
 
     if (art.status === 'pending') {
       const actions = document.createElement('div');
@@ -461,16 +476,16 @@ function renderArtwork() {
       const approve = document.createElement('button');
       approve.className = 'approve';
       approve.textContent = 'Approve';
-      approve.addEventListener('click', () => {
-        updateArtworkStatus(art.id, 'approved');
-      });
+      approve.addEventListener('click', () =>
+        updateArtworkStatus(art.id, 'approved')
+      );
 
       const reject = document.createElement('button');
       reject.className = 'reject';
       reject.textContent = 'Reject';
-      reject.addEventListener('click', () => {
-        updateArtworkStatus(art.id, 'rejected');
-      });
+      reject.addEventListener('click', () =>
+        updateArtworkStatus(art.id, 'rejected')
+      );
 
       actions.append(approve, reject);
       info.appendChild(actions);
@@ -481,9 +496,9 @@ function renderArtwork() {
       restore.className = 'approve';
       restore.textContent = 'Approve Artwork';
       restore.style.width = '100%';
-      restore.addEventListener('click', () => {
-        updateArtworkStatus(art.id, 'approved');
-      });
+      restore.addEventListener('click', () =>
+        updateArtworkStatus(art.id, 'approved')
+      );
       info.appendChild(restore);
     }
 
@@ -493,6 +508,99 @@ function renderArtwork() {
 
   showMessage(filtered.length + ' artwork item(s) displayed.');
 }
+
+
+// EDIT ARTWORK
+async function editArtwork(art) {
+  const title = prompt('Artwork title:', art.title || '');
+  if (title === null) return;
+
+  const artist = prompt('Artist name:', art.artist || '');
+  if (artist === null) return;
+
+  const category = prompt('Artwork category:', art.category || '');
+  if (category === null) return;
+
+  const description = prompt(
+    'Artwork description:', art.description || ''
+  );
+  if (description === null) return;
+
+  const priceInput = prompt(
+    'Artwork price (enter 0 if free):', art.price ?? 0
+  );
+  if (priceInput === null) return;
+
+  const price = Number(priceInput);
+
+  if (!title.trim() || !artist.trim() ||
+      !category.trim() || !Number.isFinite(price) || price < 0) {
+    showMessage('Please enter valid artwork details and price.');
+    return;
+  }
+
+  showMessage('Saving artwork...');
+
+  const { data, error } = await client
+    .from('artworks')
+    .update({
+      title: title.trim(),
+      artist: artist.trim(),
+      category: category.trim(),
+      description: description.trim(),
+      price: price
+    })
+    .eq('id', art.id)
+    .select('id');
+
+  if (error) {
+    showMessage('Edit failed: ' + error.message);
+    return;
+  }
+
+  if (!data || data.length === 0) {
+    showMessage('No artwork was updated. Check permissions.');
+    return;
+  }
+
+  showMessage('Artwork updated successfully!');
+  await loadArtwork();
+}
+
+
+// DELETE ARTWORK
+async function deleteArtwork(art) {
+  const confirmed = confirm(
+    'Permanently delete "' + art.title +
+    '" from the gallery? This cannot be undone.'
+  );
+
+  if (!confirmed) return;
+
+  showMessage('Deleting artwork...');
+
+  const { data, error } = await client
+    .from('artworks')
+    .delete()
+    .eq('id', art.id)
+    .select('id');
+
+  if (error) {
+    showMessage('Delete failed: ' + error.message);
+    return;
+  }
+
+  if (!data || data.length === 0) {
+    showMessage('No artwork was deleted. Check permissions.');
+    return;
+  }
+
+  // Remove the database listing.
+  // The image file in Storage is not deleted by this operation.
+  showMessage('Artwork listing deleted successfully.');
+  await loadArtwork();
+}
+
 
 
 // UPDATE ARTWORK STATUS
