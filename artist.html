@@ -1,0 +1,179 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Artist | ArtVerse Gallery</title>
+
+<link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700&family=Playfair+Display:wght@600;700&display=swap" rel="stylesheet">
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+
+<style>
+*{box-sizing:border-box}
+body{margin:0;background:#101010;color:#f5f0e8;font-family:'DM Sans',sans-serif}
+header{padding:20px 7%;display:flex;justify-content:space-between;align-items:center;border-bottom:1px solid #292929}
+.logo{font-family:'Playfair Display';font-size:25px;color:#d8b36a}
+nav a{color:#ddd;text-decoration:none;margin-left:20px;font-size:14px}
+nav a:hover{color:#d8b36a}
+main{max-width:1150px;margin:auto;padding:45px 7%}
+.profile{display:flex;align-items:center;gap:30px;flex-wrap:wrap;padding:25px;background:#1b1b1b;border:1px solid #333;border-radius:15px}
+.avatar{width:180px;height:180px;object-fit:cover;border-radius:50%;background:#292929}
+.info{flex:1;min-width:220px}
+h1,h2{font-family:'Playfair Display',serif}
+h1{font-size:38px;margin:0 0 8px}
+.specialty{color:#d8b36a}
+.bio{color:#aaa;line-height:1.8;white-space:pre-wrap}
+.portfolio{display:inline-block;margin-top:10px;color:#d8b36a;text-decoration:none}
+.section-title{margin-top:55px;font-size:30px}
+.grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(230px,1fr));gap:22px}
+.card{background:#1b1b1b;border:1px solid #333;border-radius:12px;overflow:hidden}
+.art-image{width:100%;height:230px;object-fit:cover;background:#292929}
+.card-body{padding:17px}
+.card h3{font-family:'Playfair Display';margin:0 0 8px;font-size:21px}
+.description{color:#aaa;font-size:14px;line-height:1.6}
+.price{color:#d8b36a;font-weight:700}
+.status{color:#aaa;padding:20px 0}
+.back{color:#d8b36a;text-decoration:none}
+footer{text-align:center;padding:25px;color:#777;border-top:1px solid #292929;margin-top:60px}
+@media(max-width:600px){header{padding:18px 5%;flex-wrap:wrap;gap:12px}main{padding:30px 5%}.avatar{width:130px;height:130px}h1{font-size:30px}}
+</style>
+</head>
+
+<body>
+<header>
+  <div class="logo">ArtVerse Gallery</div>
+  <nav>
+    <a href="index.html">Home</a>
+    <a href="artists.html">Artists</a>
+    <a href="profile.html">My Profile</a>
+  </nav>
+</header>
+
+<main>
+  <a href="artists.html" class="back">← Back to Artists</a>
+
+  <div id="profileStatus" class="status">Loading artist...</div>
+  <section id="profile" class="profile" hidden></section>
+
+  <h2 class="section-title">Artwork Collection</h2>
+  <div id="artStatus" class="status"></div>
+  <section id="artGrid" class="grid"></section>
+</main>
+
+<footer>© 2026 ArtVerse Gallery</footer>
+
+<script>
+const SUPABASE_URL = 'https://fdslflmmzkjjplaitgqk.supabase.co';
+const SUPABASE_KEY = 'sb_publishable_K2XhuriTpmvTagavr_PJLA_lkvG_Z20';
+
+const db = window.supabase.createClient(SUPABASE_URL, SUPABASE_KEY);
+
+const params = new URLSearchParams(window.location.search);
+const artistId = params.get('id');
+
+const profileStatus = document.getElementById('profileStatus');
+const profileSection = document.getElementById('profile');
+const artStatus = document.getElementById('artStatus');
+const artGrid = document.getElementById('artGrid');
+
+function escapeHTML(value='') {
+  return String(value).replace(/[&<>"']/g, char => ({
+    '&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'
+  })[char]);
+}
+
+function safeUrl(value) {
+  try {
+    const url = new URL(value);
+    return ['https:', 'http:'].includes(url.protocol) ? url.href : '';
+  } catch {
+    return '';
+  }
+}
+
+async function loadArtist() {
+  if(!artistId) {
+    profileStatus.textContent = 'Artist not found. No artist ID was provided.';
+    artStatus.textContent = '';
+    return;
+  }
+
+  const {data: artist, error} = await db
+    .from('artist_profiles')
+    .select('*')
+    .eq('user_id', artistId)
+    .maybeSingle();
+
+  if(error || !artist) {
+    profileStatus.textContent = 'Artist profile could not be found.';
+    artStatus.textContent = '';
+    return;
+  }
+
+  const avatar = safeUrl(artist.avatar_url);
+  const portfolio = safeUrl(artist.portfolio_url);
+
+  profileSection.innerHTML = `
+    <img class="avatar"
+      src="${avatar || 'https://placehold.co/300x300/292929/d8b36a?text=Artist'}"
+      alt="Artist profile picture">
+
+    <div class="info">
+      <h1>${escapeHTML(artist.display_name)}</h1>
+      <div class="specialty">${escapeHTML(artist.specialty || 'Independent Artist')}</div>
+      <p class="bio">${escapeHTML(artist.bio || 'No biography available.')}</p>
+      ${portfolio ? `<a class="portfolio" href="${portfolio}" target="_blank" rel="noopener noreferrer">Visit Portfolio ↗</a>` : ''}
+    </div>
+  `;
+
+  profileSection.hidden = false;
+  profileStatus.textContent = '';
+
+  loadArtwork(artist.user_id);
+}
+
+async function loadArtwork(userId) {
+  artStatus.textContent = 'Loading artwork...';
+
+  const {data, error} = await db
+    .from('artworks')
+    .select('title, description, price, image_url')
+    .eq('user_id', userId)
+    .eq('status', 'approved')
+    .order('created_at', {ascending:false});
+
+  if(error) {
+    artStatus.textContent = 'Could not load artwork: ' + error.message;
+    return;
+  }
+
+  if(!data || data.length === 0) {
+    artStatus.textContent = 'This artist has no approved artwork yet.';
+    return;
+  }
+
+  artStatus.textContent = `${data.length} approved artwork(s).`;
+
+  artGrid.innerHTML = data.map(art => {
+    const image = safeUrl(art.image_url);
+
+    return `
+      <article class="card">
+        ${image ? `<img class="art-image" src="${image}" alt="${escapeHTML(art.title)}">` : ''}
+        <div class="card-body">
+          <h3>${escapeHTML(art.title)}</h3>
+          <p class="description">${escapeHTML(art.description || '')}</p>
+          ${art.price !== null && art.price !== undefined && art.price !== ''
+            ? `<div class="price">₹${escapeHTML(art.price)}</div>`
+            : ''}
+        </div>
+      </article>
+    `;
+  }).join('');
+}
+
+loadArtist();
+</script>
+</body>
+</html>
