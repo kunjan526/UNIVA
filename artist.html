@@ -32,15 +32,36 @@ h1{font-size:38px;margin:0 0 8px}
 .card-body{padding:17px}
 .card h3{font-family:'Playfair Display';margin:0 0 8px;font-size:21px}
 .description{color:#aaa;font-size:14px;line-height:1.6}
-.price{color:#d8b36a;font-weight:700}
+.price{color:#d8b36a;font-weight:700;margin:12px 0}
+button{background:#d8b36a;color:#17130c;border:0;padding:12px 17px;border-radius:7px;font-weight:700;cursor:pointer}
+button:hover{background:#efcc85}
 .status{color:#aaa;padding:20px 0}
 .back{color:#d8b36a;text-decoration:none}
 footer{text-align:center;padding:25px;color:#777;border-top:1px solid #292929;margin-top:60px}
-@media(max-width:600px){header{padding:18px 5%;flex-wrap:wrap;gap:12px}main{padding:30px 5%}.avatar{width:130px;height:130px}h1{font-size:30px}}
+
+/* Enquiry modal */
+.modal{display:none;position:fixed;inset:0;background:#000c;z-index:10;align-items:center;justify-content:center;padding:15px}
+.modal.show{display:flex}
+.modal-content{background:#1c1c1c;border:1px solid #444;border-radius:14px;padding:25px;width:100%;max-width:480px;max-height:90vh;overflow:auto}
+.modal-content h2{margin-top:0}
+.modal-content label{display:block;margin:14px 0 6px;color:#ddd;font-size:14px}
+.modal-content input,.modal-content textarea{width:100%;padding:12px;background:#111;color:white;border:1px solid #444;border-radius:7px;font:inherit}
+.modal-content textarea{min-height:120px;resize:vertical}
+.modal-actions{display:flex;gap:10px;margin-top:18px;flex-wrap:wrap}
+.cancel{background:#444;color:white}
+#formStatus{font-size:14px;margin-top:14px;color:#d8b36a}
+.small-note{font-size:12px;color:#999;line-height:1.5}
+@media(max-width:600px){
+ header{padding:18px 5%;flex-wrap:wrap;gap:12px}
+ main{padding:30px 5%}
+ .avatar{width:130px;height:130px}
+ h1{font-size:30px}
+}
 </style>
 </head>
 
 <body>
+
 <header>
   <div class="logo">ArtVerse Gallery</div>
   <nav>
@@ -61,6 +82,36 @@ footer{text-align:center;padding:25px;color:#777;border-top:1px solid #292929;ma
   <section id="artGrid" class="grid"></section>
 </main>
 
+<!-- Enquiry modal -->
+<div class="modal" id="enquiryModal" role="dialog" aria-modal="true" aria-labelledby="modalTitle">
+  <div class="modal-content">
+    <h2 id="modalTitle">Artwork Enquiry</h2>
+    <p id="selectedArtwork" class="small-note"></p>
+
+    <form id="enquiryForm">
+      <label for="visitorName">Your name</label>
+      <input id="visitorName" maxlength="100" required minlength="2">
+
+      <label for="visitorEmail">Your email</label>
+      <input id="visitorEmail" type="email" maxlength="254" required>
+
+      <label for="visitorMessage">Your message</label>
+      <textarea id="visitorMessage" maxlength="2000" minlength="10" required placeholder="I am interested in this artwork..."></textarea>
+
+      <p class="small-note">
+        Your name, email and message will be shared with the artist so they can respond to your enquiry.
+      </p>
+
+      <div class="modal-actions">
+        <button type="submit" id="sendButton">Send Enquiry</button>
+        <button type="button" class="cancel" id="closeModal">Cancel</button>
+      </div>
+    </form>
+
+    <div id="formStatus" role="status"></div>
+  </div>
+</div>
+
 <footer>© 2026 ArtVerse Gallery</footer>
 
 <script>
@@ -77,9 +128,21 @@ const profileSection = document.getElementById('profile');
 const artStatus = document.getElementById('artStatus');
 const artGrid = document.getElementById('artGrid');
 
+const modal = document.getElementById('enquiryModal');
+const enquiryForm = document.getElementById('enquiryForm');
+const selectedArtwork = document.getElementById('selectedArtwork');
+const formStatus = document.getElementById('formStatus');
+const sendButton = document.getElementById('sendButton');
+
+let currentArtwork = null;
+
 function escapeHTML(value='') {
   return String(value).replace(/[&<>"']/g, char => ({
-    '&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'
+    '&':'&amp;',
+    '<':'&lt;',
+    '>':'&gt;',
+    '"':'&quot;',
+    "'":'&#39;'
   })[char]);
 }
 
@@ -95,19 +158,17 @@ function safeUrl(value) {
 async function loadArtist() {
   if(!artistId) {
     profileStatus.textContent = 'Artist not found. No artist ID was provided.';
-    artStatus.textContent = '';
     return;
   }
 
   const {data: artist, error} = await db
     .from('artist_profiles')
-    .select('*')
+    .select('user_id, display_name, bio, specialty, avatar_url, portfolio_url')
     .eq('user_id', artistId)
     .maybeSingle();
 
   if(error || !artist) {
     profileStatus.textContent = 'Artist profile could not be found.';
-    artStatus.textContent = '';
     return;
   }
 
@@ -138,7 +199,7 @@ async function loadArtwork(userId) {
 
   const {data, error} = await db
     .from('artworks')
-    .select('title, description, price, image_url')
+    .select('id, title, description, price, image_url')
     .eq('user_id', userId)
     .eq('status', 'approved')
     .order('created_at', {ascending:false});
@@ -167,13 +228,100 @@ async function loadArtwork(userId) {
           ${art.price !== null && art.price !== undefined && art.price !== ''
             ? `<div class="price">₹${escapeHTML(art.price)}</div>`
             : ''}
+          <button type="button"
+            class="enquire-button"
+            data-art-id="${escapeHTML(art.id)}"
+            data-art-title="${escapeHTML(art.title)}">
+            Enquire About Artwork
+          </button>
         </div>
       </article>
     `;
   }).join('');
 }
 
+function openEnquiry(artId, title) {
+  currentArtwork = {
+    id: artId,
+    artistId: artistId
+  };
+
+  selectedArtwork.textContent = 'Artwork: ' + title;
+  formStatus.textContent = '';
+  enquiryForm.reset();
+  sendButton.disabled = false;
+  sendButton.textContent = 'Send Enquiry';
+  modal.classList.add('show');
+}
+
+function closeEnquiry() {
+  modal.classList.remove('show');
+  currentArtwork = null;
+}
+
+artGrid.addEventListener('click', event => {
+  const button = event.target.closest('.enquire-button');
+  if(!button) return;
+
+  openEnquiry(button.dataset.artId, button.dataset.artTitle);
+});
+
+document.getElementById('closeModal').addEventListener('click', closeEnquiry);
+
+modal.addEventListener('click', event => {
+  if(event.target === modal) closeEnquiry();
+});
+
+document.addEventListener('keydown', event => {
+  if(event.key === 'Escape' && modal.classList.contains('show')) {
+    closeEnquiry();
+  }
+});
+
+enquiryForm.addEventListener('submit', async event => {
+  event.preventDefault();
+
+  if(!currentArtwork) return;
+
+  const visitorName = document.getElementById('visitorName').value.trim();
+  const visitorEmail = document.getElementById('visitorEmail').value.trim();
+  const message = document.getElementById('visitorMessage').value.trim();
+
+  if(visitorName.length < 2 || visitorEmail.length < 5 || message.length < 10) {
+    formStatus.textContent = 'Please complete all fields correctly.';
+    return;
+  }
+
+  sendButton.disabled = true;
+  sendButton.textContent = 'Sending...';
+  formStatus.textContent = '';
+
+  const {error} = await db
+    .from('artwork_enquiries')
+    .insert({
+      artwork_id: currentArtwork.id,
+      artist_user_id: currentArtwork.artistId,
+      visitor_name: visitorName,
+      visitor_email: visitorEmail,
+      message: message
+    });
+
+  if(error) {
+    formStatus.textContent = 'Could not send enquiry: ' + error.message;
+    sendButton.disabled = false;
+    sendButton.textContent = 'Send Enquiry';
+    return;
+  }
+
+  formStatus.textContent = 'Your enquiry was sent successfully!';
+  enquiryForm.reset();
+  sendButton.textContent = 'Sent';
+
+  setTimeout(closeEnquiry, 1800);
+});
+
 loadArtist();
 </script>
+
 </body>
 </html>
