@@ -1,0 +1,489 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Artist Profile | ArtVerse Gallery</title>
+
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+
+<link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700&family=Playfair+Display:wght@600;700&display=swap" rel="stylesheet">
+
+<style>
+* {
+  box-sizing: border-box;
+  margin: 0;
+  padding: 0;
+}
+
+body {
+  background: #10100f;
+  color: #f5f0e8;
+  font-family: 'DM Sans', sans-serif;
+}
+
+header {
+  padding: 22px 6%;
+  border-bottom: 1px solid #383329;
+}
+
+.logo {
+  font-family: 'Playfair Display', serif;
+  font-size: 26px;
+  color: #d2ad70;
+  text-decoration: none;
+}
+
+main {
+  max-width: 800px;
+  margin: 45px auto;
+  padding: 20px;
+}
+
+h1 {
+  font-family: 'Playfair Display', serif;
+  font-size: 36px;
+  margin-bottom: 10px;
+}
+
+.subtitle {
+  color: #aaa49a;
+  margin-bottom: 30px;
+  line-height: 1.6;
+}
+
+.profile-box {
+  background: #1b1b18;
+  border: 1px solid #3c362a;
+  padding: 30px;
+  border-radius: 14px;
+}
+
+.avatar {
+  width: 115px;
+  height: 115px;
+  border-radius: 50%;
+  object-fit: cover;
+  background: #302d25;
+  border: 2px solid #c5a36a;
+  margin-bottom: 15px;
+}
+
+label {
+  display: block;
+  margin: 18px 0 8px;
+  color: #d8cdbb;
+}
+
+input, textarea {
+  width: 100%;
+  padding: 13px;
+  background: #252522;
+  border: 1px solid #49453c;
+  border-radius: 7px;
+  color: white;
+  font-family: inherit;
+  outline: none;
+}
+
+input:focus, textarea:focus {
+  border-color: #c5a36a;
+}
+
+textarea {
+  min-height: 120px;
+  resize: vertical;
+}
+
+input[type="file"] {
+  padding: 10px;
+}
+
+button {
+  background: #c5a36a;
+  color: #17130c;
+  border: none;
+  border-radius: 7px;
+  padding: 14px 22px;
+  margin-top: 22px;
+  font-weight: 700;
+  cursor: pointer;
+}
+
+button:disabled {
+  opacity: 0.6;
+  cursor: wait;
+}
+
+.message {
+  margin-top: 18px;
+  color: #d2ad70;
+  line-height: 1.5;
+}
+
+.back {
+  margin-top: 25px;
+}
+
+.back a {
+  color: #d2ad70;
+  text-decoration: none;
+}
+
+@media(max-width:500px) {
+  .profile-box {
+    padding: 20px;
+  }
+
+  h1 {
+    font-size: 29px;
+  }
+}
+</style>
+</head>
+
+<body>
+
+<header>
+  <a href="index.html" class="logo">ArtVerse Gallery.</a>
+</header>
+
+<main>
+
+  <h1>Artist Profile</h1>
+
+  <p class="subtitle">
+    Tell the world about your creativity and artistic journey.
+  </p>
+
+  <section class="profile-box">
+
+    <img
+      id="avatarPreview"
+      class="avatar"
+      alt="Artist profile picture"
+      hidden
+    >
+
+    <form id="profileForm">
+
+      <label for="avatar">Profile Picture</label>
+      <input
+        type="file"
+        id="avatar"
+        accept="image/jpeg,image/png,image/webp"
+      >
+
+      <label for="displayName">Artist Name *</label>
+      <input
+        type="text"
+        id="displayName"
+        maxlength="100"
+        required
+        placeholder="Your artist name"
+      >
+
+      <label for="specialty">Art Speciality</label>
+      <input
+        type="text"
+        id="specialty"
+        maxlength="100"
+        placeholder="Painting, Digital Art, Photography..."
+      >
+
+      <label for="bio">Biography</label>
+      <textarea
+        id="bio"
+        maxlength="2000"
+        placeholder="Tell people about yourself and your art..."
+      ></textarea>
+
+      <label for="contactEmail">Public Contact Email</label>
+      <input
+        type="email"
+        id="contactEmail"
+        maxlength="254"
+        placeholder="Your public contact email"
+      >
+
+      <label for="portfolio">Portfolio Website</label>
+      <input
+        type="url"
+        id="portfolio"
+        maxlength="500"
+        placeholder="https://yourportfolio.com"
+      >
+
+      <button type="submit" id="saveButton">
+        Save Artist Profile
+      </button>
+
+    </form>
+
+    <p class="message" id="message" role="status"
+       aria-live="polite"></p>
+
+  </section>
+
+  <div class="back">
+    <a href="index.html">← Back to Gallery</a>
+  </div>
+
+</main>
+
+<script>
+
+// SUPABASE CONFIGURATION
+const SUPABASE_URL = 'https://fdslflmmzkjjplaitgqk.supabase.co';
+const SUPABASE_KEY = 'sb_publishable_K2XhuriTpmvTagavr_PJLA_lkvG_Z20';
+
+const client = window.supabase.createClient(
+  SUPABASE_URL,
+  SUPABASE_KEY
+);
+
+let currentUser = null;
+let existingProfile = null;
+let existingAvatarUrl = '';
+
+const form = document.getElementById('profileForm');
+const message = document.getElementById('message');
+const avatarInput = document.getElementById('avatar');
+const avatarPreview = document.getElementById('avatarPreview');
+const saveButton = document.getElementById('saveButton');
+
+function showMessage(text) {
+  message.textContent = text;
+}
+
+
+// CHECK LOGIN AND LOAD PROFILE
+async function initializeProfile() {
+
+  const { data, error } = await client.auth.getUser();
+
+  if (error || !data.user) {
+    window.location.replace('login.html');
+    return;
+  }
+
+  currentUser = data.user;
+
+  const { data: profile, error: profileError } = await client
+    .from('artist_profiles')
+    .select('*')
+    .eq('user_id', currentUser.id)
+    .maybeSingle();
+
+  if (profileError) {
+    showMessage('Could not load profile: ' + profileError.message);
+    return;
+  }
+
+  if (profile) {
+    existingProfile = profile;
+    existingAvatarUrl = profile.avatar_url || '';
+
+    document.getElementById('displayName').value =
+      profile.display_name || '';
+
+    document.getElementById('specialty').value =
+      profile.specialty || '';
+
+    document.getElementById('bio').value =
+      profile.bio || '';
+
+    document.getElementById('contactEmail').value =
+      profile.contact_email || '';
+
+    document.getElementById('portfolio').value =
+      profile.portfolio_url || '';
+
+    if (existingAvatarUrl) {
+      avatarPreview.src = existingAvatarUrl;
+      avatarPreview.hidden = false;
+    }
+
+    saveButton.textContent = 'Update Artist Profile';
+  }
+
+  showMessage('Signed in as ' + currentUser.email);
+}
+
+
+// IMAGE PREVIEW
+avatarInput.addEventListener('change', function() {
+
+  const file = this.files[0];
+
+  if (!file) return;
+
+  if (!['image/jpeg', 'image/png', 'image/webp'].includes(file.type)) {
+    showMessage('Please select a JPG, PNG or WebP image.');
+    this.value = '';
+    return;
+  }
+
+  if (file.size > 2 * 1024 * 1024) {
+    showMessage('Profile picture must be smaller than 2 MB.');
+    this.value = '';
+    return;
+  }
+
+  const previewUrl = URL.createObjectURL(file);
+  avatarPreview.src = previewUrl;
+  avatarPreview.hidden = false;
+});
+
+
+// SAVE OR UPDATE PROFILE
+form.addEventListener('submit', async function(event) {
+
+  event.preventDefault();
+
+  if (!currentUser) {
+    showMessage('Please log in first.');
+    return;
+  }
+
+  const displayName =
+    document.getElementById('displayName').value.trim();
+
+  const specialty =
+    document.getElementById('specialty').value.trim();
+
+  const bio =
+    document.getElementById('bio').value.trim();
+
+  const contactEmail =
+    document.getElementById('contactEmail').value.trim();
+
+  const portfolio =
+    document.getElementById('portfolio').value.trim();
+
+  if (!displayName) {
+    showMessage('Please enter your artist name.');
+    return;
+  }
+
+  if (contactEmail &&
+      !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(contactEmail)) {
+    showMessage('Please enter a valid contact email.');
+    return;
+  }
+
+  if (portfolio) {
+    try {
+      const url = new URL(portfolio);
+
+      if (url.protocol !== 'https:' && url.protocol !== 'http:') {
+        throw new Error('Invalid URL');
+      }
+    } catch {
+      showMessage('Please enter a valid HTTP or HTTPS portfolio URL.');
+      return;
+    }
+  }
+
+  saveButton.disabled = true;
+  saveButton.textContent = 'Saving...';
+
+  try {
+
+    let avatarUrl = existingAvatarUrl;
+    const file = avatarInput.files[0];
+
+    // UPLOAD PROFILE PICTURE
+    if (file) {
+
+      const extension = file.name.split('.').pop().toLowerCase();
+
+      const filePath =
+        currentUser.id + '/' + crypto.randomUUID() + '.' + extension;
+
+      const { error: uploadError } = await client.storage
+        .from('artist-avatars')
+        .upload(filePath, file, {
+          contentType: file.type,
+          upsert: false
+        });
+
+      if (uploadError) throw uploadError;
+
+      const { data: publicData } = client.storage
+        .from('artist-avatars')
+        .getPublicUrl(filePath);
+
+      avatarUrl = publicData.publicUrl;
+    }
+
+    // PROFILE DATA
+    const profileData = {
+      user_id: currentUser.id,
+      display_name: displayName,
+      specialty: specialty,
+      bio: bio,
+      contact_email: contactEmail,
+      portfolio_url: portfolio,
+      avatar_url: avatarUrl,
+      updated_at: new Date().toISOString()
+    };
+
+    let result;
+
+    if (existingProfile) {
+
+      result = await client
+        .from('artist_profiles')
+        .update(profileData)
+        .eq('user_id', currentUser.id)
+        .select();
+
+    } else {
+
+      result = await client
+        .from('artist_profiles')
+        .insert(profileData)
+        .select();
+    }
+
+    if (result.error) throw result.error;
+
+    if (!result.data || result.data.length === 0) {
+      throw new Error('Profile was not saved. Check database permissions.');
+    }
+
+    existingProfile = result.data[0];
+    existingAvatarUrl = avatarUrl;
+
+    avatarInput.value = '';
+    saveButton.textContent = 'Update Artist Profile';
+
+    showMessage('Your artist profile was saved successfully!');
+
+  } catch (error) {
+
+    showMessage('Error: ' + error.message);
+
+  } finally {
+
+    saveButton.disabled = false;
+
+    if (!existingProfile) {
+      saveButton.textContent = 'Save Artist Profile';
+    } else {
+      saveButton.textContent = 'Update Artist Profile';
+    }
+  }
+
+});
+
+
+// START
+initializeProfile();
+
+</script>
+
+</body>
+</html>
