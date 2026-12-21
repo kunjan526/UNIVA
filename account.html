@@ -1,0 +1,141 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>My Account | ArtVerse Gallery</title>
+
+  <link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700&family=Playfair+Display:wght@600;700&display=swap" rel="stylesheet">
+
+  <style>
+    * { box-sizing: border-box; }
+
+    body {
+      margin: 0;
+      min-height: 100vh;
+      background: #101010;
+      color: #f5f0e8;
+      font-family: 'DM Sans', sans-serif;
+      display: grid;
+      place-items: center;
+      padding: 20px;
+    }
+
+    .card {
+      width: min(480px, 100%);
+      background: #191919;
+      border: 1px solid #393126;
+      border-radius: 16px;
+      padding: 35px;
+      text-align: center;
+    }
+
+    h1 {
+      font: 700 32px 'Playfair Display', serif;
+      color: #d8b46a;
+    }
+
+    p { color: #aaa39a; line-height: 1.6; }
+
+    button {
+      width: 100%;
+      border: 0;
+      border-radius: 7px;
+      padding: 14px;
+      margin-top: 12px;
+      font-weight: 700;
+      cursor: pointer;
+    }
+
+    .primary { background: #d8b46a; color: #17130c; }
+    .secondary { background: #302a22; color: #f5f0e8; }
+
+    a { color: #d8b46a; }
+  </style>
+</head>
+
+<body>
+
+  <main class="card">
+    <h1>ArtVerse Gallery</h1>
+    <p>Your personal account dashboard</p>
+
+    <div id="status">Checking your account...</div>
+
+    <button class="primary" id="openProfile" hidden>
+      Open My Profile
+    </button>
+
+    <button class="secondary" id="logoutBtn" hidden>
+      Log Out
+    </button>
+
+    <p><a href="index.html">Back to Gallery</a></p>
+  </main>
+
+  <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+  <script src="supabase-config.js"></script>
+
+  <script>
+    const status = document.getElementById("status");
+    const openProfile = document.getElementById("openProfile");
+    const logoutBtn = document.getElementById("logoutBtn");
+
+    let profilePage = "";
+
+    async function checkAccount() {
+      const { data, error: authError } = await db.auth.getUser();
+
+      if (authError || !data.user) {
+        window.location.href = "login.html";
+        return;
+      }
+
+      const { data: account, error } = await db
+        .from("user_accounts")
+        .select("account_type")
+        .eq("user_id", data.user.id)
+        .single();
+
+      if (error || !account) {
+        status.textContent =
+          "Unable to identify your account type. Please contact support.";
+        return;
+      }
+
+      if (account.account_type === "artist") {
+        profilePage = "profile.html";
+        status.textContent =
+          "Welcome! You have an Artist Account.";
+      } else {
+        profilePage = "visitor.html";
+        status.textContent =
+          "Welcome! You have a Visitor Account.";
+      }
+
+      openProfile.hidden = false;
+      logoutBtn.hidden = false;
+    }
+
+    openProfile.addEventListener("click", () => {
+      if (profilePage) {
+        window.location.href = profilePage;
+      }
+    });
+
+    logoutBtn.addEventListener("click", async () => {
+      const { error } = await db.auth.signOut();
+
+      if (error) {
+        status.textContent = "Logout failed: " + error.message;
+      } else {
+        window.location.href = "login.html";
+      }
+    });
+
+    checkAccount();
+  </script>
+
+</body>
+</html>
